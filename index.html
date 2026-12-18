@@ -105,18 +105,6 @@ $('start').addEventListener('click',async()=>{
   msg.textContent=m[error.name]||error.message||'Não foi possível iniciar a câmera.';statusEl.textContent='Câmera indisponível';
  }
 });
-$('start').addEventListener('click',async()=>{
- msg.textContent='Solicitando acesso à câmera…';
- try{
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('A câmera exige HTTPS e navegador compatível. Abra pelo Chrome.');
-  if(stream)stream.getTracks().forEach(t=>t.stop());
-  stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}});
-  video.srcObject=stream;await video.play();panel.style.display='none';statusEl.textContent='Câmera ativa';showToast('Câmera ativada. Bom teste!');
- }catch(error){
-  const m={NotAllowedError:'Permissão negada. Libere a câmera para este site nas configurações do navegador.',NotFoundError:'Nenhuma câmera encontrada.',NotReadableError:'A câmera está sendo usada por outro aplicativo.'};
-  msg.textContent=m[error.name]||error.message||'Não foi possível iniciar a câmera.';statusEl.textContent='Câmera indisponível';
- }
-});
 $('fire').addEventListener('click',()=>{
  const now=Date.now();if(now-lastShot<260)return;lastShot=now;weapon.classList.add('flash');setTimeout(()=>weapon.classList.remove('flash'),130);
  showToast('Disparo visual — acerto depende da conexão com outro jogador.');
