@@ -20,7 +20,7 @@ button{font:inherit;-webkit-tap-highlight-color:transparent;user-select:none}
 #center:before{width:1px;height:42px;left:13px;top:-8px}#center:after{height:1px;width:42px;top:13px;left:-8px}
 #center.aiming{width:42px;height:42px;border-color:#b7ffca}
 #center.aiming:before{height:56px;top:-8px}#center.aiming:after{width:56px;left:-8px}
-#avatar{position:absolute;left:50%;top:49%;width:110px;height:180px;pointer-events:none;filter:drop-shadow(0 6px 8px #0009);opacity:.96;will-change:transform;transform:translate(-50%,-50%)}
+#avatar{display:none}
 #avatar .head{position:absolute;top:4px;left:39px;width:34px;height:37px;border-radius:45% 45% 40% 40%;background:linear-gradient(120deg,#d6b18c,#79543e);border:2px solid #222}
 #avatar .body{position:absolute;top:40px;left:25px;width:62px;height:82px;border-radius:18px 18px 10px 10px;background:linear-gradient(100deg,#45545c,#10171b);border:2px solid #080d10}
 #avatar .arm{position:absolute;top:48px;width:20px;height:72px;border-radius:12px;background:#3d4a50;border:2px solid #111;transform-origin:top center}
@@ -30,8 +30,12 @@ button{font:inherit;-webkit-tap-highlight-color:transparent;user-select:none}
 #avatar.walking .l1{animation:step .22s infinite alternate}#avatar.walking .l2{animation:step .22s infinite alternate-reverse}
 #avatar.walking .left{animation:armstep .22s infinite alternate}#avatar.walking .right{animation:armstep .22s infinite alternate-reverse}
 @keyframes step{to{transform:rotate(13deg) translateY(-5px)}}@keyframes armstep{to{transform:rotate(25deg)}}
-#weapon{position:absolute;right:7%;bottom:18%;width:105px;height:13px;background:linear-gradient(#77858b,#171d20);border:2px solid #080b0d;border-radius:4px;transform:rotate(-18deg);box-shadow:0 3px 8px #000}
-#weapon.flash:before{content:"";position:absolute;right:100px;top:-12px;width:35px;height:35px;border-radius:50%;background:radial-gradient(circle,#fff 0,#ffe58a 25%,#ff8b22 48%,transparent 72%);filter:blur(2px)}
+#weapon{display:none}
+#weaponView{position:absolute;right:-3%;bottom:4%;width:min(58vw,390px);height:min(50vh,390px);pointer-events:none;filter:drop-shadow(0 10px 12px #000b);transform-origin:80% 90%;z-index:2}
+#weaponView svg{width:100%;height:100%;overflow:visible}
+#weaponView.flash{animation:recoil .12s ease-out}
+#weaponView.flash:after{content:"";position:absolute;left:2%;top:32%;width:48px;height:48px;border-radius:50%;background:radial-gradient(circle,#fff 0,#ffe58a 25%,#ff8b22 48%,transparent 72%)}
+@keyframes recoil{50%{transform:translate(-5px,12px) rotate(-2deg)}}
 #bottom{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 14px);left:14px;right:14px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}
 #joy{width:132px;height:132px;flex:0 0 132px;border-radius:50%;background:#07101999;border:2px solid #ffffff80;position:relative;touch-action:none;pointer-events:auto;box-shadow:0 3px 16px #0005}
 #joy:after{content:"";position:absolute;inset:15px;border:1px dashed #ffffff35;border-radius:50%;pointer-events:none}
@@ -51,22 +55,21 @@ button{font:inherit;-webkit-tap-highlight-color:transparent;user-select:none}
 </head>
 <body>
 <video id="camera" autoplay playsinline muted></video><div id="shade"></div>
-<div id="top"><div class="pill">AR MULTIPLAYER · TESTE 04</div><div class="pill" id="status">Câmera desligada</div></div>
-<div id="hud"><div class="hudbox">MOVIMENTO <b id="moveState">PARADO</b></div><div class="hudbox">DISPAROS <b id="shots">0</b></div></div>
-<div id="hint">Segure o controle esquerdo para andar; o personagem acompanha a direção</div>
+<div id="top"><div class="pill">AR MULTIPLAYER · FPS TESTE 05</div><div class="pill" id="status">Câmera desligada</div></div>
+<div id="hud"><div class="hudbox">VIDA <b>100</b></div><div class="hudbox">PARTIDA <b id="targetState">SEM CONEXÃO</b></div></div>
+<div id="hint">PRIMEIRA PESSOA · Mire no adversário para acertar</div>
 <div id="center"></div>
-<div id="avatar" aria-hidden="true"><div class="head"></div><div class="body"></div><div class="arm left"></div><div class="arm right"></div><div class="leg l1"></div><div class="leg l2"></div></div>
-<div id="weapon"></div>
+<div id="weaponView" aria-hidden="true"><svg viewBox="0 0 320 280"><defs><linearGradient id="skin" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#efc39f"/><stop offset=".55" stop-color="#c98f6b"/><stop offset="1" stop-color="#8f5946"/></linearGradient><linearGradient id="metal" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#657278"/><stop offset=".5" stop-color="#222c31"/><stop offset="1" stop-color="#080d10"/></linearGradient></defs><path d="M183 280 L202 205 Q210 180 231 162 L264 142 Q282 133 298 151 L320 174 L320 280Z" fill="url(#skin)" stroke="#704634" stroke-width="4"/><path d="M45 129 L211 129 Q221 129 221 141 L221 164 L63 164 L45 151Z" fill="url(#metal)" stroke="#080d10" stroke-width="6"/><path d="M70 122 L211 122 L211 137 L70 137Z" fill="#9aa5a9"/><path d="M111 164 L177 164 L166 230 Q164 241 151 241 L130 241 Q119 241 117 229Z" fill="#171f23" stroke="#070b0d" stroke-width="5"/><path d="M124 178 L163 178 L155 224 L132 224Z" fill="#39454a"/><path d="M163 142 Q181 125 199 137 L226 153 Q239 162 229 176 Q220 187 206 178 L181 163 Q171 158 160 169 Q148 180 139 167 Q133 155 146 146Z" fill="url(#skin)" stroke="#704634" stroke-width="4"/><path d="M188 137 Q204 124 220 140 L243 156 Q255 166 244 178 Q235 187 222 178 L198 160Z" fill="url(#skin)" stroke="#704634" stroke-width="4"/></svg></div>
 <div id="bottom"><div id="joy" aria-label="Controle de movimento"><div id="knob"></div></div><div class="actions"><button class="action" id="aim" type="button">MIRAR</button><button class="action" id="fire" type="button">ATIRAR</button></div></div>
 <div id="toast"></div>
-<div id="panel"><h2>AR MULTIPLAYER</h2><p>Protótipo de teste 04. Movimento contínuo, caminhada e personagem sempre na vertical.</p><button id="start" type="button">ATIVAR CÂMERA</button><small>Permita o acesso à câmera. Segure e arraste o controle esquerdo para andar. O personagem permanece na posição alcançada e não vira de cabeça para baixo. Esta versão ainda é 2D; posicionamento 3D e multiplayer serão etapas separadas.</small><div id="message" role="status"></div></div>
+<div id="panel"><h2>AR MULTIPLAYER</h2><p>VISÃO EM PRIMEIRA PESSOA</p><button id="start" type="button">ATIVAR CÂMERA</button><small>O ambiente aparece pela câmera. Na tela, somente seu antebraço e a arma. A conexão com outro jogador e a validação de dano ainda precisam do sistema multiplayer.</small><div id="message" role="status"></div></div>
 <script>
 (function(){
 'use strict';
 const $=id=>document.getElementById(id),video=$('camera'),panel=$('panel'),statusEl=$('status'),msg=$('message');
-const joy=$('joy'),knob=$('knob'),avatar=$('avatar'),center=$('center'),weapon=$('weapon');
-const moveState=$('moveState'),shotsEl=$('shots'),toast=$('toast');
-let stream=null,activePointer=null,inputX=0,inputY=0,keys={},aiming=false,shots=0,lastShot=0,toastTimer=0;
+const joy=$('joy'),knob=$('knob'),center=$('center'),weapon=$('weaponView');
+const toast=$('toast');
+let stream=null,activePointer=null,inputX=0,inputY=0,keys={},aiming=false,lastShot=0,toastTimer=0;
 let playerX=0,playerY=0,facing=1,lastFrame=0,walking=false;
 const MAX=42,SPEED=245;
 function showToast(s){toast.textContent=s;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),1300);}
@@ -94,8 +97,7 @@ function frame(t){
  const marginX=Math.min(innerWidth*.34,150),marginY=Math.min(innerHeight*.24,130);
  playerX=Math.max(-innerWidth/2+marginX,Math.min(innerWidth/2-marginX,playerX));
  playerY=Math.max(-innerHeight/2+marginY,Math.min(innerHeight/2-marginY,playerY));
- avatar.style.transform='translate(calc(-50% + '+playerX+'px),calc(-50% + '+playerY+'px)) scaleX('+facing+')';
- avatar.classList.toggle('walking',walking);moveState.textContent=walking?'ANDANDO':'PARADO';
+ center.style.left='calc(50% + '+(inputX*38)+'px)';center.style.top='calc(45% + '+(inputY*28)+'px)';
  requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
@@ -113,8 +115,8 @@ $('start').addEventListener('click',async()=>{
 });
 $('aim').addEventListener('click',()=>{aiming=!aiming;center.classList.toggle('aiming',aiming);$('aim').textContent=aiming?'MIRA ON':'MIRAR';showToast(aiming?'Mira ativada':'Mira desativada');});
 $('fire').addEventListener('click',()=>{
- const now=Date.now();if(now-lastShot<260)return;lastShot=now;shots++;shotsEl.textContent=String(shots);
- weapon.classList.add('flash');setTimeout(()=>weapon.classList.remove('flash'),100);
+ const now=Date.now();if(now-lastShot<260)return;lastShot=now;weapon.classList.add('flash');setTimeout(()=>weapon.classList.remove('flash'),130);
+ showToast('Disparo visual — acerto depende da conexão com outro jogador.');
  center.animate([{transform:'translate(-50%,-50%) scale(1.35)'},{transform:'translate(-50%,-50%) scale(1)'}],{duration:140});
  if(navigator.vibrate)navigator.vibrate(25);
 });
