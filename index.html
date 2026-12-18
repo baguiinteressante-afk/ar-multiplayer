@@ -71,6 +71,33 @@ const center=$('center'),weapon=$('weaponView');
 const toast=$('toast');
 let stream=null,lastShot=0,toastTimer=0,orientationReady=false,baseGamma=null,baseBeta=null,aimX=0,aimY=0;
 function showToast(s){toast.textContent=s;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),1300);}
+let audioCtx=null,shotNoise=null;
+function prepareAudio(){
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return;
+  if(!audioCtx){
+   audioCtx=new AC();
+   shotNoise=audioCtx.createBuffer(1,Math.floor(audioCtx.sampleRate*.22),audioCtx.sampleRate);
+   const data=shotNoise.getChannelData(0);
+   for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/data.length,2);
+  }
+  if(audioCtx.state==='suspended')audioCtx.resume();
+ }catch(err){}
+}
+function playShotSound(){
+ try{
+  if(!audioCtx)return;
+  const t=audioCtx.currentTime;
+  const noise=audioCtx.createBufferSource();noise.buffer=shotNoise;
+  const filter=audioCtx.createBiquadFilter();filter.type='lowpass';filter.frequency.setValueAtTime(2200,t);filter.frequency.exponentialRampToValueAtTime(420,t+.16);
+  const blast=audioCtx.createGain();blast.gain.setValueAtTime(.0001,t);blast.gain.exponentialRampToValueAtTime(.48,t+.006);blast.gain.exponentialRampToValueAtTime(.0001,t+.19);
+  noise.connect(filter);filter.connect(blast);blast.connect(audioCtx.destination);noise.start(t);noise.stop(t+.2);
+  const bass=audioCtx.createOscillator(),bassGain=audioCtx.createGain();bass.type='sine';bass.frequency.setValueAtTime(115,t);bass.frequency.exponentialRampToValueAtTime(48,t+.11);
+  bassGain.gain.setValueAtTime(.0001,t);bassGain.gain.exponentialRampToValueAtTime(.32,t+.005);bassGain.gain.exponentialRampToValueAtTime(.0001,t+.13);
+  bass.connect(bassGain);bassGain.connect(audioCtx.destination);bass.start(t);bass.stop(t+.14);
+ }catch(err){}
+}
 function onOrientation(e){
  if(e.gamma===null||e.beta===null)return;
  if(baseGamma===null){baseGamma=e.gamma;baseBeta=e.beta;orientationReady=true;statusEl.textContent='Câmera + sensor ativos';showToast('Mira pelo movimento do celular ativada');}
@@ -108,12 +135,14 @@ $('start').addEventListener('click',async()=>{
 let firingTimer=null;
 function shootOnce(){
  const now=Date.now();if(now-lastShot<145)return;lastShot=now;
+ playShotSound();
  weapon.classList.remove('flash');void weapon.offsetWidth;weapon.classList.add('flash');
  setTimeout(()=>weapon.classList.remove('flash'),130);
  center.animate([{transform:'translate(-50%,-50%) scale(1.35)'},{transform:'translate(-50%,-50%) scale(1)'}],{duration:140});
  if(navigator.vibrate)navigator.vibrate(18);
 }
 function startFiring(e){
+ prepareAudio();
  if(e.button!==undefined&&e.button!==0)return;
  e.preventDefault();
  if(firingTimer!==null)return;
