@@ -51,7 +51,7 @@ button{font:inherit;-webkit-tap-highlight-color:transparent;user-select:none}
 </head>
 <body>
 <video id="camera" autoplay playsinline muted></video><div id="shade"></div>
-<div id="top"><div class="pill">AR MULTIPLAYER · TESTE 03</div><div class="pill" id="status">Câmera desligada</div></div>
+<div id="top"><div class="pill">AR MULTIPLAYER · TESTE 04</div><div class="pill" id="status">Câmera desligada</div></div>
 <div id="hud"><div class="hudbox">MOVIMENTO <b id="moveState">PARADO</b></div><div class="hudbox">DISPAROS <b id="shots">0</b></div></div>
 <div id="hint">Segure o controle esquerdo para andar; o personagem acompanha a direção</div>
 <div id="center"></div>
@@ -59,7 +59,7 @@ button{font:inherit;-webkit-tap-highlight-color:transparent;user-select:none}
 <div id="weapon"></div>
 <div id="bottom"><div id="joy" aria-label="Controle de movimento"><div id="knob"></div></div><div class="actions"><button class="action" id="aim" type="button">MIRAR</button><button class="action" id="fire" type="button">ATIRAR</button></div></div>
 <div id="toast"></div>
-<div id="panel"><h2>AR MULTIPLAYER</h2><p>Protótipo de teste 03. Movimento contínuo, animação de caminhada e orientação na direção escolhida.</p><button id="start" type="button">ATIVAR CÂMERA</button><small>Permita o acesso à câmera. Segure e arraste o controle esquerdo para andar. O personagem permanece na posição alcançada até você movimentá-lo novamente. Multiplayer e rastreamento 3D real ainda não estão implementados.</small><div id="message" role="status"></div></div>
+<div id="panel"><h2>AR MULTIPLAYER</h2><p>Protótipo de teste 04. Movimento contínuo, caminhada e personagem sempre na vertical.</p><button id="start" type="button">ATIVAR CÂMERA</button><small>Permita o acesso à câmera. Segure e arraste o controle esquerdo para andar. O personagem permanece na posição alcançada e não vira de cabeça para baixo. Esta versão ainda é 2D; posicionamento 3D e multiplayer serão etapas separadas.</small><div id="message" role="status"></div></div>
 <script>
 (function(){
 'use strict';
@@ -67,7 +67,7 @@ const $=id=>document.getElementById(id),video=$('camera'),panel=$('panel'),statu
 const joy=$('joy'),knob=$('knob'),avatar=$('avatar'),center=$('center'),weapon=$('weapon');
 const moveState=$('moveState'),shotsEl=$('shots'),toast=$('toast');
 let stream=null,activePointer=null,inputX=0,inputY=0,keys={},aiming=false,shots=0,lastShot=0,toastTimer=0;
-let playerX=0,playerY=0,facing=0,lastFrame=0,walking=false;
+let playerX=0,playerY=0,facing=1,lastFrame=0,walking=false;
 const MAX=42,SPEED=245;
 function showToast(s){toast.textContent=s;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),1300);}
 function setInput(x,y){const m=Math.hypot(x,y);if(m>1){x/=m;y/=m;}inputX=x;inputY=y;}
@@ -90,11 +90,11 @@ function frame(t){
  let x=inputX,y=inputY;for(const k in keys){x+=keyMap[k][0];y+=keyMap[k][1];}
  const mag=Math.hypot(x,y);if(mag>1){x/=mag;y/=mag;}
  walking=Math.hypot(x,y)>.08;
- if(walking){playerX+=x*SPEED*dt;playerY+=y*SPEED*dt;facing=Math.atan2(y,x)*180/Math.PI+90;}
+ if(walking){playerX+=x*SPEED*dt;playerY+=y*SPEED*dt;if(Math.abs(x)>.12)facing=x<0?-1:1;}
  const marginX=Math.min(innerWidth*.34,150),marginY=Math.min(innerHeight*.24,130);
  playerX=Math.max(-innerWidth/2+marginX,Math.min(innerWidth/2-marginX,playerX));
  playerY=Math.max(-innerHeight/2+marginY,Math.min(innerHeight/2-marginY,playerY));
- avatar.style.transform='translate(calc(-50% + '+playerX+'px),calc(-50% + '+playerY+'px)) rotate('+facing+'deg)';
+ avatar.style.transform='translate(calc(-50% + '+playerX+'px),calc(-50% + '+playerY+'px)) scaleX('+facing+')';
  avatar.classList.toggle('walking',walking);moveState.textContent=walking?'ANDANDO':'PARADO';
  requestAnimationFrame(frame);
 }
