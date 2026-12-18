@@ -36,8 +36,8 @@ button{font:inherit;-webkit-tap-highlight-color:transparent;user-select:none}
 #weaponView.flash{animation:recoil .12s ease-out}
 #weaponView.flash:after{content:"";position:absolute;left:2%;top:32%;width:48px;height:48px;border-radius:50%;background:radial-gradient(circle,#fff 0,#ffe58a 25%,#ff8b22 48%,transparent 72%)}
 @keyframes recoil{50%{transform:translate(-5px,12px) rotate(-2deg)}}
-#bottom{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 14px);left:14px;right:14px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}
-#joy{width:132px;height:132px;flex:0 0 132px;border-radius:50%;background:#07101999;border:2px solid #ffffff80;position:relative;touch-action:none;pointer-events:auto;box-shadow:0 3px 16px #0005}
+#bottom{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 14px);left:14px;right:14px;display:flex;justify-content:flex-end;align-items:end;pointer-events:none}
+#joy{display:none;width:132px;height:132px;flex:0 0 132px;border-radius:50%;background:#07101999;border:2px solid #ffffff80;position:relative;touch-action:none;pointer-events:auto;box-shadow:0 3px 16px #0005}
 #joy:after{content:"";position:absolute;inset:15px;border:1px dashed #ffffff35;border-radius:50%;pointer-events:none}
 #knob{position:absolute;left:42px;top:42px;width:44px;height:44px;border-radius:50%;background:#dce7ebd9;border:2px solid white;box-shadow:0 2px 8px #0008;pointer-events:none}
 .actions{display:flex;gap:10px;align-items:end;pointer-events:auto}
@@ -57,50 +57,54 @@ button{font:inherit;-webkit-tap-highlight-color:transparent;user-select:none}
 <video id="camera" autoplay playsinline muted></video><div id="shade"></div>
 <div id="top"><div class="pill">AR MULTIPLAYER · FPS TESTE 05</div><div class="pill" id="status">Câmera desligada</div></div>
 <div id="hud"><div class="hudbox">VIDA <b>100</b></div><div class="hudbox">PARTIDA <b id="targetState">SEM CONEXÃO</b></div></div>
-<div id="hint">PRIMEIRA PESSOA · Mire no adversário para acertar</div>
+<div id="hint">MOVIMENTE O CELULAR PARA MIRAR · TOQUE PARA ATIRAR</div>
 <div id="center"></div>
 <div id="weaponView" aria-hidden="true"><svg viewBox="0 0 320 280"><defs><linearGradient id="skin" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#efc39f"/><stop offset=".55" stop-color="#c98f6b"/><stop offset="1" stop-color="#8f5946"/></linearGradient><linearGradient id="metal" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#657278"/><stop offset=".5" stop-color="#222c31"/><stop offset="1" stop-color="#080d10"/></linearGradient></defs><path d="M183 280 L202 205 Q210 180 231 162 L264 142 Q282 133 298 151 L320 174 L320 280Z" fill="url(#skin)" stroke="#704634" stroke-width="4"/><path d="M45 129 L211 129 Q221 129 221 141 L221 164 L63 164 L45 151Z" fill="url(#metal)" stroke="#080d10" stroke-width="6"/><path d="M70 122 L211 122 L211 137 L70 137Z" fill="#9aa5a9"/><path d="M111 164 L177 164 L166 230 Q164 241 151 241 L130 241 Q119 241 117 229Z" fill="#171f23" stroke="#070b0d" stroke-width="5"/><path d="M124 178 L163 178 L155 224 L132 224Z" fill="#39454a"/><path d="M163 142 Q181 125 199 137 L226 153 Q239 162 229 176 Q220 187 206 178 L181 163 Q171 158 160 169 Q148 180 139 167 Q133 155 146 146Z" fill="url(#skin)" stroke="#704634" stroke-width="4"/><path d="M188 137 Q204 124 220 140 L243 156 Q255 166 244 178 Q235 187 222 178 L198 160Z" fill="url(#skin)" stroke="#704634" stroke-width="4"/></svg></div>
-<div id="bottom"><div id="joy" aria-label="Controle de movimento"><div id="knob"></div></div><div class="actions"><button class="action" id="aim" type="button">MIRAR</button><button class="action" id="fire" type="button">ATIRAR</button></div></div>
+<div id="bottom"><div class="actions"><button class="action" id="fire" type="button">ATIRAR</button></div></div>
 <div id="toast"></div>
 <div id="panel"><h2>AR MULTIPLAYER</h2><p>VISÃO EM PRIMEIRA PESSOA</p><button id="start" type="button">ATIVAR CÂMERA</button><small>O ambiente aparece pela câmera. Na tela, somente seu antebraço e a arma. A conexão com outro jogador e a validação de dano ainda precisam do sistema multiplayer.</small><div id="message" role="status"></div></div>
 <script>
 (function(){
 'use strict';
 const $=id=>document.getElementById(id),video=$('camera'),panel=$('panel'),statusEl=$('status'),msg=$('message');
-const joy=$('joy'),knob=$('knob'),center=$('center'),weapon=$('weaponView');
+const center=$('center'),weapon=$('weaponView');
 const toast=$('toast');
-let stream=null,activePointer=null,inputX=0,inputY=0,keys={},aiming=false,lastShot=0,toastTimer=0;
-let playerX=0,playerY=0,facing=1,lastFrame=0,walking=false;
-const MAX=42,SPEED=245;
+let stream=null,lastShot=0,toastTimer=0,orientationReady=false,baseGamma=null,baseBeta=null,aimX=0,aimY=0;
 function showToast(s){toast.textContent=s;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),1300);}
-function setInput(x,y){const m=Math.hypot(x,y);if(m>1){x/=m;y/=m;}inputX=x;inputY=y;}
-function updateKnob(clientX,clientY){
- const r=joy.getBoundingClientRect();let x=clientX-(r.left+r.width/2),y=clientY-(r.top+r.height/2),d=Math.hypot(x,y);
- if(d>MAX){x=x/d*MAX;y=y/d*MAX;}setInput(x/MAX,y/MAX);
- const travel=(r.width-44)/2;knob.style.left=(r.width/2-22+inputX*travel)+'px';knob.style.top=(r.height/2-22+inputY*travel)+'px';
+function onOrientation(e){
+ if(e.gamma===null||e.beta===null)return;
+ if(baseGamma===null){baseGamma=e.gamma;baseBeta=e.beta;orientationReady=true;statusEl.textContent='Câmera + sensor ativos';showToast('Mira pelo movimento do celular ativada');}
+ const dx=e.gamma-baseGamma,dy=e.beta-baseBeta;
+ aimX=Math.max(-1,Math.min(1,dx/28));
+ aimY=Math.max(-1,Math.min(1,dy/28));
+ center.style.left=(50+aimX*34)+'%';
+ center.style.top=(45+aimY*30)+'%';
 }
-function stopInput(){activePointer=null;setInput(0,0);knob.style.left=(joy.clientWidth/2-22)+'px';knob.style.top=(joy.clientHeight/2-22)+'px';}
-joy.addEventListener('pointerdown',e=>{if(activePointer!==null)return;e.preventDefault();activePointer=e.pointerId;try{joy.setPointerCapture(e.pointerId);}catch(_){}updateKnob(e.clientX,e.clientY);});
-joy.addEventListener('pointermove',e=>{if(e.pointerId===activePointer){e.preventDefault();updateKnob(e.clientX,e.clientY);}});
-function release(e){if(activePointer!==null&&(!e||e.pointerId===activePointer))stopInput();}
-joy.addEventListener('pointerup',release);joy.addEventListener('pointercancel',release);joy.addEventListener('lostpointercapture',release);
-window.addEventListener('blur',()=>{stopInput();keys={};});document.addEventListener('visibilitychange',()=>{if(document.hidden){stopInput();keys={};}});
-const keyMap={ArrowUp:[0,-1],w:[0,-1],W:[0,-1],ArrowDown:[0,1],s:[0,1],S:[0,1],ArrowLeft:[-1,0],a:[-1,0],A:[-1,0],ArrowRight:[1,0],d:[1,0],D:[1,0]};
-window.addEventListener('keydown',e=>{if(keyMap[e.key]){keys[e.key]=true;e.preventDefault();}});
-window.addEventListener('keyup',e=>{if(keyMap[e.key])delete keys[e.key];});
-function frame(t){
- const dt=lastFrame?Math.min((t-lastFrame)/1000,.05):0;lastFrame=t;
- let x=inputX,y=inputY;for(const k in keys){x+=keyMap[k][0];y+=keyMap[k][1];}
- const mag=Math.hypot(x,y);if(mag>1){x/=mag;y/=mag;}
- walking=Math.hypot(x,y)>.08;
- if(walking){playerX+=x*SPEED*dt;playerY+=y*SPEED*dt;if(Math.abs(x)>.12)facing=x<0?-1:1;}
- const marginX=Math.min(innerWidth*.34,150),marginY=Math.min(innerHeight*.24,130);
- playerX=Math.max(-innerWidth/2+marginX,Math.min(innerWidth/2-marginX,playerX));
- playerY=Math.max(-innerHeight/2+marginY,Math.min(innerHeight/2-marginY,playerY));
- center.style.left='calc(50% + '+(inputX*38)+'px)';center.style.top='calc(45% + '+(inputY*28)+'px)';
- requestAnimationFrame(frame);
+async function enableMotion(){
+ try{
+  if(typeof DeviceOrientationEvent==='undefined'){showToast('Sensor de movimento não disponível neste navegador');return;}
+  if(typeof DeviceOrientationEvent.requestPermission==='function'){
+   const permission=await DeviceOrientationEvent.requestPermission();
+   if(permission!=='granted'){showToast('Permissão do sensor não concedida');return;}
+  }
+  window.addEventListener('deviceorientation',onOrientation,true);
+ }catch(err){showToast('Não foi possível ativar o sensor de movimento');}
 }
-requestAnimationFrame(frame);
+$('start').addEventListener('click',async()=>{
+ msg.textContent='Solicitando acesso à câmera e ao movimento do celular…';
+ try{
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('A câmera exige HTTPS e navegador compatível. Abra pelo Chrome.');
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}});
+  video.srcObject=stream;await video.play();
+  await enableMotion();
+  panel.style.display='none';statusEl.textContent=orientationReady?'Câmera + sensor ativos':'Câmera ativa · sensor aguardando';
+  showToast('Mova o celular para posicionar a mira');
+ }catch(error){
+  const m={NotAllowedError:'Permissão negada. Libere a câmera para este site nas configurações do navegador.',NotFoundError:'Nenhuma câmera encontrada.',NotReadableError:'A câmera está sendo usada por outro aplicativo.'};
+  msg.textContent=m[error.name]||error.message||'Não foi possível iniciar a câmera.';statusEl.textContent='Câmera indisponível';
+ }
+});
 $('start').addEventListener('click',async()=>{
  msg.textContent='Solicitando acesso à câmera…';
  try{
@@ -113,14 +117,13 @@ $('start').addEventListener('click',async()=>{
   msg.textContent=m[error.name]||error.message||'Não foi possível iniciar a câmera.';statusEl.textContent='Câmera indisponível';
  }
 });
-$('aim').addEventListener('click',()=>{aiming=!aiming;center.classList.toggle('aiming',aiming);$('aim').textContent=aiming?'MIRA ON':'MIRAR';showToast(aiming?'Mira ativada':'Mira desativada');});
 $('fire').addEventListener('click',()=>{
  const now=Date.now();if(now-lastShot<260)return;lastShot=now;weapon.classList.add('flash');setTimeout(()=>weapon.classList.remove('flash'),130);
  showToast('Disparo visual — acerto depende da conexão com outro jogador.');
  center.animate([{transform:'translate(-50%,-50%) scale(1.35)'},{transform:'translate(-50%,-50%) scale(1)'}],{duration:140});
  if(navigator.vibrate)navigator.vibrate(25);
 });
-window.addEventListener('pagehide',()=>{if(stream)stream.getTracks().forEach(t=>t.stop());});
+window.addEventListener('pagehide',()=>{if(stream)stream.getTracks().forEach(t=>t.stop());window.removeEventListener('deviceorientation',onOrientation,true);});
 })();
 </script>
 </body>
