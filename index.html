@@ -105,12 +105,32 @@ $('start').addEventListener('click',async()=>{
   msg.textContent=m[error.name]||error.message||'Não foi possível iniciar a câmera.';statusEl.textContent='Câmera indisponível';
  }
 });
-$('fire').addEventListener('click',()=>{
- const now=Date.now();if(now-lastShot<260)return;lastShot=now;weapon.classList.add('flash');setTimeout(()=>weapon.classList.remove('flash'),130);
- showToast('Disparo visual — acerto depende da conexão com outro jogador.');
+let firingTimer=null;
+function shootOnce(){
+ const now=Date.now();if(now-lastShot<145)return;lastShot=now;
+ weapon.classList.remove('flash');void weapon.offsetWidth;weapon.classList.add('flash');
+ setTimeout(()=>weapon.classList.remove('flash'),130);
  center.animate([{transform:'translate(-50%,-50%) scale(1.35)'},{transform:'translate(-50%,-50%) scale(1)'}],{duration:140});
- if(navigator.vibrate)navigator.vibrate(25);
-});
+ if(navigator.vibrate)navigator.vibrate(18);
+}
+function startFiring(e){
+ if(e.button!==undefined&&e.button!==0)return;
+ e.preventDefault();
+ if(firingTimer!==null)return;
+ $('fire').setPointerCapture?.(e.pointerId);
+ shootOnce();
+ firingTimer=setInterval(shootOnce,145);
+}
+function stopFiring(){
+ if(firingTimer!==null){clearInterval(firingTimer);firingTimer=null;}
+}
+$('fire').addEventListener('pointerdown',startFiring);
+$('fire').addEventListener('pointerup',stopFiring);
+$('fire').addEventListener('pointercancel',stopFiring);
+$('fire').addEventListener('lostpointercapture',stopFiring);
+window.addEventListener('pointerup',stopFiring);
+window.addEventListener('blur',stopFiring);
+$('fire').addEventListener('click',e=>{if(e.detail===0)shootOnce();});
 window.addEventListener('pagehide',()=>{if(stream)stream.getTracks().forEach(t=>t.stop());window.removeEventListener('deviceorientation',onOrientation,true);});
 })();
 </script>
