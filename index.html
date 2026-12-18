@@ -59,7 +59,55 @@ button{font:inherit;-webkit-tap-highlight-color:transparent;user-select:none}
 <div id="hud"><div class="hudbox">VIDA <b>100</b></div><div class="hudbox">PARTIDA <b id="targetState">SEM CONEXÃO</b></div></div>
 <div id="hint">MOVIMENTE O CELULAR PARA MIRAR · TOQUE PARA ATIRAR</div>
 <div id="center"></div>
-<div id="weaponView" aria-hidden="true"><svg viewBox="0 0 320 280"><defs><linearGradient id="skin" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#efc39f"/><stop offset=".55" stop-color="#c98f6b"/><stop offset="1" stop-color="#8f5946"/></linearGradient><linearGradient id="metal" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#657278"/><stop offset=".5" stop-color="#222c31"/><stop offset="1" stop-color="#080d10"/></linearGradient></defs><path d="M183 280 L202 205 Q210 180 231 162 L264 142 Q282 133 298 151 L320 174 L320 280Z" fill="url(#skin)" stroke="#704634" stroke-width="4"/><path d="M45 129 L211 129 Q221 129 221 141 L221 164 L63 164 L45 151Z" fill="url(#metal)" stroke="#080d10" stroke-width="6"/><path d="M70 122 L211 122 L211 137 L70 137Z" fill="#9aa5a9"/><path d="M111 164 L177 164 L166 230 Q164 241 151 241 L130 241 Q119 241 117 229Z" fill="#171f23" stroke="#070b0d" stroke-width="5"/><path d="M124 178 L163 178 L155 224 L132 224Z" fill="#39454a"/><path d="M163 142 Q181 125 199 137 L226 153 Q239 162 229 176 Q220 187 206 178 L181 163 Q171 158 160 169 Q148 180 139 167 Q133 155 146 146Z" fill="url(#skin)" stroke="#704634" stroke-width="4"/><path d="M188 137 Q204 124 220 140 L243 156 Q255 166 244 178 Q235 187 222 178 L198 160Z" fill="url(#skin)" stroke="#704634" stroke-width="4"/></svg></div>
+<div id="weaponView" aria-hidden="true">
+<svg viewBox="0 0 420 360" role="presentation">
+<defs>
+ <linearGradient id="sleeve" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#344b60"/><stop offset=".48" stop-color="#182b3d"/><stop offset="1" stop-color="#0b1725"/></linearGradient>
+ <linearGradient id="glove" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#59616a"/><stop offset=".45" stop-color="#252d35"/><stop offset="1" stop-color="#101820"/></linearGradient>
+ <linearGradient id="gun" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#75838b"/><stop offset=".22" stop-color="#3e4b54"/><stop offset=".7" stop-color="#1b252c"/><stop offset="1" stop-color="#080e13"/></linearGradient>
+ <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b2c0c5"/><stop offset="1" stop-color="#39464e"/></linearGradient>
+ <filter id="softShadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="5"/></filter>
+</defs>
+<!-- sombra e manga do braço -->
+<path d="M218 360 L239 278 Q247 247 274 226 L326 204 L420 246 L420 360Z" fill="#000" opacity=".42" filter="url(#softShadow)"/>
+<path d="M203 360 L226 285 Q237 250 269 230 L320 207 Q343 198 365 215 L420 258 L420 360Z" fill="url(#sleeve)" stroke="#09121b" stroke-width="5"/>
+<path d="M258 244 Q305 218 347 226 L376 246" fill="none" stroke="#71879a" stroke-width="4" opacity=".55"/>
+<path d="M233 291 Q278 266 311 265" fill="none" stroke="#0a1520" stroke-width="8" opacity=".8"/>
+<path d="M220 320 L278 340" stroke="#526a7c" stroke-width="3" opacity=".55"/>
+<!-- luva e palma envolvendo empunhadura -->
+<path d="M258 235 Q266 210 287 199 L319 184 Q335 178 347 190 L364 207 Q372 219 359 231 L335 249 Q320 261 305 269 L278 270 Q258 263 258 235Z" fill="url(#glove)" stroke="#080e13" stroke-width="5"/>
+<path d="M282 216 Q299 202 316 198 L331 207 L313 226 L291 237Z" fill="#69747d" opacity=".75"/>
+<path d="M277 246 Q298 251 316 239" fill="none" stroke="#0a1117" stroke-width="5"/>
+<path d="M292 257 L310 248 M305 265 L323 254" stroke="#87929a" stroke-width="2" opacity=".7"/>
+<!-- rifle futurista original, em perspectiva FPS -->
+<path d="M28 132 L74 119 L104 123 L119 111 L257 111 L279 124 L279 160 L253 174 L108 174 L91 163 L47 163 L28 151Z" fill="url(#gun)" stroke="#080e12" stroke-width="6" stroke-linejoin="round"/>
+<path d="M32 132 L90 132 L90 151 L32 151Z" fill="#202b32" stroke="#89969c" stroke-width="2"/>
+<path d="M5 136 L35 136 L35 148 L5 148Z" fill="#111a20" stroke="#05090c" stroke-width="4"/>
+<path d="M42 126 L89 126 L99 119 L247 119 L260 129 L105 129 L91 140 L42 140Z" fill="#89969d" opacity=".65"/>
+<!-- trilho superior, mira e detalhes -->
+<path d="M112 105 L246 105 L254 114 L105 114Z" fill="#111a20" stroke="#05090c" stroke-width="3"/>
+<path d="M145 105 L145 91 L183 91 L183 105" fill="#26343d" stroke="#080e12" stroke-width="4"/>
+<path d="M153 91 L153 85 L176 85 L176 91" fill="#9aa8ae"/>
+<path d="M111 120 L236 120" stroke="url(#edge)" stroke-width="3"/>
+<path d="M118 139 L242 139 L242 157 L118 157Z" fill="#27343c" stroke="#0a1116" stroke-width="3"/>
+<path d="M127 145 L229 145" stroke="#71818a" stroke-width="2" stroke-dasharray="7 5"/>
+<circle cx="105" cy="148" r="4" fill="#c1cbd0"/><circle cx="250" cy="132" r="3" fill="#c1cbd0"/>
+<!-- guarda-mato, gatilho e carregador -->
+<path d="M181 173 L221 173 L214 199 L185 199Z" fill="#0d151b" stroke="#05090c" stroke-width="4"/>
+<path d="M190 174 Q188 190 200 190 Q209 190 208 174" fill="none" stroke="#a1adb2" stroke-width="3"/>
+<path d="M132 172 L169 172 L164 241 L151 251 L137 240Z" fill="#141e25" stroke="#070d11" stroke-width="5"/>
+<path d="M141 184 L160 184 L156 232 L146 235Z" fill="#39464e"/>
+<path d="M143 196 L158 196 M142 207 L157 207 M141 218 L156 218" stroke="#0a1117" stroke-width="3"/>
+<!-- dedos com luva abraçando o punho -->
+<path d="M246 166 Q264 151 282 160 L304 175 Q316 185 306 198 Q298 207 285 198 L264 185 Q255 180 246 190 L229 207 Q218 216 209 204 Q203 193 214 182Z" fill="url(#glove)" stroke="#080e13" stroke-width="4"/>
+<path d="M260 157 Q276 143 291 153 L317 169 Q330 178 319 191 Q310 200 297 191 L273 176Z" fill="url(#glove)" stroke="#080e13" stroke-width="4"/>
+<path d="M278 150 Q291 137 306 148 L330 164 Q342 174 331 186 Q322 194 309 185 L287 170Z" fill="url(#glove)" stroke="#080e13" stroke-width="4"/>
+<path d="M269 177 L290 190 M285 165 L307 180 M300 157 L321 172" stroke="#89949b" stroke-width="2" opacity=".75"/>
+<!-- punho reforçado -->
+<path d="M245 230 L276 216 L291 239 L264 258 L245 250Z" fill="#101a23" stroke="#080e12" stroke-width="4"/>
+<path d="M252 235 L275 224" stroke="#8c9aa3" stroke-width="3"/>
+<path d="M240 256 L267 270" stroke="#64798a" stroke-width="4"/>
+</svg></div>
 <div id="bottom"><div class="actions"><button class="action" id="fire" type="button">ATIRAR</button></div></div>
 <div id="toast"></div>
 <div id="panel"><h2>AR MULTIPLAYER</h2><p>VISÃO EM PRIMEIRA PESSOA</p><button id="start" type="button">ATIVAR CÂMERA</button><small>O ambiente aparece pela câmera. Na tela, somente seu antebraço e a arma. A conexão com outro jogador e a validação de dano ainda precisam do sistema multiplayer.</small><div id="message" role="status"></div></div>
