@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101820">
+<title>AR Multiplayer — Protótipo</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;color:white;font-family:Arial,sans-serif;touch-action:none}
+#camera{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#18232b}
+#shade{position:absolute;inset:0;background:linear-gradient(180deg,#0008,transparent 24%,transparent 70%,#0009);pointer-events:none}
+#top{position:absolute;top:env(safe-area-inset-top,10px);left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pill{background:#071019bb;border:1px solid #ffffff40;border-radius:18px;padding:9px 12px;font-size:12px}
+#status{color:#b7ffca}
+#center{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);width:28px;height:28px;border:1px solid #fff9;border-radius:50%;pointer-events:none}
+#center:before,#center:after{content:"";position:absolute;background:#fff9}
+#center:before{width:1px;height:42px;left:13px;top:-8px}#center:after{height:1px;width:42px;top:13px;left:-8px}
+#avatar{position:absolute;left:50%;top:49%;transform:translate(-50%,-50%);width:110px;height:180px;pointer-events:none;filter:drop-shadow(0 6px 8px #0009);opacity:.92}
+#avatar .head{position:absolute;top:4px;left:39px;width:34px;height:37px;border-radius:45% 45% 40% 40%;background:linear-gradient(120deg,#d6b18c,#79543e);border:2px solid #222}
+#avatar .body{position:absolute;top:40px;left:25px;width:62px;height:82px;border-radius:18px 18px 10px 10px;background:linear-gradient(100deg,#303c42,#10171b);border:2px solid #080d10}
+#avatar .arm{position:absolute;top:48px;width:20px;height:72px;border-radius:12px;background:#303b40;border:2px solid #111}
+#avatar .left{left:12px;transform:rotate(13deg)}#avatar .right{right:9px;transform:rotate(-28deg)}
+#avatar .leg{position:absolute;top:116px;width:23px;height:60px;border-radius:8px;background:#202a30;border:2px solid #090e12}
+#avatar .l1{left:29px}#avatar .l2{right:29px}
+#weapon{position:absolute;right:7%;bottom:18%;width:105px;height:13px;background:linear-gradient(#606b70,#171d20);border:2px solid #080b0d;border-radius:4px;transform:rotate(-18deg);box-shadow:0 3px 8px #000}
+#weapon:after{content:"";position:absolute;right:14px;top:8px;width:18px;height:25px;background:#20272a;border-radius:2px}
+#bottom{position:absolute;bottom:calc(env(safe-area-inset-bottom,8px) + 12px);left:14px;right:14px;display:flex;justify-content:space-between;align-items:end}
+#joy{width:126px;height:126px;border-radius:50%;background:#07101988;border:2px solid #ffffff70;position:relative;touch-action:none}
+#knob{position:absolute;left:39px;top:39px;width:44px;height:44px;border-radius:50%;background:#dce7ebaa;border:2px solid white}
+.actions{display:flex;gap:12px;align-items:end}
+.action{width:66px;height:66px;border-radius:50%;background:#071019bb;border:2px solid #fff9;color:white;font-weight:bold}
+#fire{width:78px;height:78px;background:#a82d25dd}
+#hint{position:absolute;left:50%;top:16%;transform:translateX(-50%);background:#071019bb;border-radius:12px;padding:8px 12px;font-size:12px;text-align:center;max-width:85%}
+#panel{position:absolute;inset:0;background:#071019ed;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:26px;text-align:center;gap:12px}
+button{border:0;border-radius:12px;padding:13px 17px;font-weight:bold;background:#d8e5e9;color:#101820}
+#panel small{color:#bdcbd1;line-height:1.45}
+#message{font-size:12px;color:#b7ffca;min-height:18px}
+</style></head>
+<body>
+<video id="camera" autoplay playsinline muted></video><div id="shade"></div>
+<div id="top"><div class="pill">AR MULTIPLAYER · TESTE 01</div><div class="pill" id="status">Câmera desligada</div></div>
+<div id="hint">Protótipo visual · controles locais</div>
+<div id="center"></div>
+<div id="avatar"><div class="head"></div><div class="body"></div><div class="arm left"></div><div class="arm right"></div><div class="leg l1"></div><div class="leg l2"></div></div>
+<div id="weapon"></div>
+<div id="bottom"><div id="joy"><div id="knob"></div></div><div class="actions"><button class="action" id="aim">MIRAR</button><button class="action" id="fire">ATIRAR</button></div></div>
+<div id="panel"><h2>AR MULTIPLAYER</h2><p>Primeiro protótipo para testar a câmera e a interface no seu Android.</p><button id="start">ATIVAR CÂMERA</button><small>Permita o acesso à câmera quando o navegador perguntar. Use em um local seguro. Este teste ainda não conecta dois jogadores nem faz rastreamento 3D do ambiente.</small><div id="message"></div></div>
+<script>
+const video=document.getElementById('camera'),panel=document.getElementById('panel'),statusEl=document.getElementById('status'),msg=document.getElementById('message');
+document.getElementById('start').onclick=async()=>{
+ try{
+  if(!navigator.mediaDevices?.getUserMedia) throw new Error('Abra esta página em um endereço HTTPS no Chrome.');
+  const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+  video.srcObject=stream; await video.play(); panel.style.display='none';statusEl.textContent='Câmera ativa';msg.textContent='';
+ }catch(e){msg.textContent=e.message;statusEl.textContent='Sem câmera';}
+};
+const joy=document.getElementById('joy'),knob=document.getElementById('knob');let active=false;
+function move(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=39,len=Math.hypot(dx,dy);if(len>max){dx=dx/len*max;dy=dy/len*max}knob.style.left=(39+dx)+'px';knob.style.top=(39+dy)+'px';document.getElementById('avatar').style.transform=`translate(calc(-50% + ${dx*.35}px),calc(-50% + ${-dy*.25}px))`;}
+joy.addEventListener('pointerdown',e=>{active=true;joy.setPointerCapture(e.pointerId);move(e)});joy.addEventListener('pointermove',e=>{if(active)move(e)});function reset(){active=false;knob.style.left='39px';knob.style.top='39px';document.getElementById('avatar').style.transform='translate(-50%,-50%)'}joy.addEventListener('pointerup',reset);joy.addEventListener('pointercancel',reset);
+document.getElementById('fire').onclick=()=>{const w=document.getElementById('weapon');w.style.filter='brightness(2)';setTimeout(()=>w.style.filter='',120);};
+document.getElementById('aim').onclick=()=>{const c=document.getElementById('center');c.style.transform='translate(-50%,-50%) scale(1.5)';setTimeout(()=>c.style.transform='translate(-50%,-50%)',250)};
+</script></body></html>
