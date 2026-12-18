@@ -90,12 +90,15 @@ function playShotSound(){
   if(!audioCtx)return;
   const t=audioCtx.currentTime;
   const noise=audioCtx.createBufferSource();noise.buffer=shotNoise;
-  const filter=audioCtx.createBiquadFilter();filter.type='lowpass';filter.frequency.setValueAtTime(2200,t);filter.frequency.exponentialRampToValueAtTime(420,t+.16);
-  const blast=audioCtx.createGain();blast.gain.setValueAtTime(.0001,t);blast.gain.exponentialRampToValueAtTime(.48,t+.006);blast.gain.exponentialRampToValueAtTime(.0001,t+.19);
-  noise.connect(filter);filter.connect(blast);blast.connect(audioCtx.destination);noise.start(t);noise.stop(t+.2);
-  const bass=audioCtx.createOscillator(),bassGain=audioCtx.createGain();bass.type='sine';bass.frequency.setValueAtTime(115,t);bass.frequency.exponentialRampToValueAtTime(48,t+.11);
-  bassGain.gain.setValueAtTime(.0001,t);bassGain.gain.exponentialRampToValueAtTime(.32,t+.005);bassGain.gain.exponentialRampToValueAtTime(.0001,t+.13);
-  bass.connect(bassGain);bassGain.connect(audioCtx.destination);bass.start(t);bass.stop(t+.14);
+  const body=audioCtx.createBiquadFilter();body.type='lowpass';body.frequency.setValueAtTime(3400,t);body.frequency.exponentialRampToValueAtTime(520,t+.22);
+  const blast=audioCtx.createGain();blast.gain.setValueAtTime(.0001,t);blast.gain.exponentialRampToValueAtTime(.72,t+.004);blast.gain.exponentialRampToValueAtTime(.0001,t+.24);
+  noise.connect(body);body.connect(blast);blast.connect(audioCtx.destination);noise.start(t);noise.stop(t+.25);
+  const bass=audioCtx.createOscillator(),bassGain=audioCtx.createGain();bass.type='sine';bass.frequency.setValueAtTime(92,t);bass.frequency.exponentialRampToValueAtTime(38,t+.16);
+  bassGain.gain.setValueAtTime(.0001,t);bassGain.gain.exponentialRampToValueAtTime(.58,t+.004);bassGain.gain.exponentialRampToValueAtTime(.0001,t+.19);
+  bass.connect(bassGain);bassGain.connect(audioCtx.destination);bass.start(t);bass.stop(t+.2);
+  const crack=audioCtx.createOscillator(),crackGain=audioCtx.createGain();crack.type='triangle';crack.frequency.setValueAtTime(1450,t);crack.frequency.exponentialRampToValueAtTime(260,t+.055);
+  crackGain.gain.setValueAtTime(.0001,t);crackGain.gain.exponentialRampToValueAtTime(.2,t+.002);crackGain.gain.exponentialRampToValueAtTime(.0001,t+.065);
+  crack.connect(crackGain);crackGain.connect(audioCtx.destination);crack.start(t);crack.stop(t+.07);
  }catch(err){}
 }
 function onOrientation(e){
@@ -139,7 +142,7 @@ function shootOnce(){
  weapon.classList.remove('flash');void weapon.offsetWidth;weapon.classList.add('flash');
  setTimeout(()=>weapon.classList.remove('flash'),130);
  center.animate([{transform:'translate(-50%,-50%) scale(1.35)'},{transform:'translate(-50%,-50%) scale(1)'}],{duration:140});
- if(navigator.vibrate)navigator.vibrate(18);
+ if(navigator.vibrate)navigator.vibrate([28,14,42]);
 }
 function startFiring(e){
  prepareAudio();
